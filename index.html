@@ -450,7 +450,7 @@ const CONFIG = {
   ANIO: 2026,
   PERIODOS: ['I BIMESTRE', 'II BIMESTRE', 'III BIMESTRE', 'IV BIMESTRE'],
   ESCALA: ['AD', 'A', 'B', 'C'],
-  NCRIT: 6          // criterios de evaluación por competencia
+  NCRIT: 8          // criterios de evaluación por competencia
 };
 const GRADOS = ['PRIMERO', 'SEGUNDO', 'TERCERO', 'CUARTO', 'QUINTO'];
 const GCORTO = { PRIMERO: '1ro', SEGUNDO: '2do', TERCERO: '3ro', CUARTO: '4to', QUINTO: '5to' };
@@ -1529,10 +1529,10 @@ async function excelGrado() {
 // Hoja de la plantilla para cada área
 const HOJA_AREA = { ART: 'ARTE', QUE: 'QUE', CYT: 'CYT', CCSS: 'CC.SS', COM: 'COM', DPCC: 'DPCC', EF: 'E.FIS', EPT: 'EPT', REL: 'E.REL', ING: 'ING', MAT: 'MAT' };
 // Columnas de cada competencia en la plantilla: [columna inicial, nº de columnas]
-const BLOQUES = { C1: [3, 6], C2: [11, 5], C3: [18, 4], C4: [24, 4], T1: [31, 4], T2: [36, 3] };
+const BLOQUES = { C1: [3, 8], C2: [13, 8], C3: [23, 8], C4: [33, 8], T1: [44, 8], T2: [53, 8] };   // plantilla de 8 criterios por competencia
 const FILA0 = 10, MAXF = 38;
 // Por competencia: [columna NIVEL DE LOGRO, columna numérica oculta que usa el promedio del área, columna CONCLUSIÓN DESCRIPTIVA]
-const COL_NL = { C1: [9, 56, 10], C2: [16, 62, 17], C3: [22, 67, 23], C4: [28, 72, 29], T1: [35, 78, 0], T2: [39, 82, 0] };
+const COL_NL = { C1: [11, 80, 12], C2: [21, 89, 22], C3: [31, 98, 32], C4: [41, 107, 42], T1: [52, 117, 0], T2: [61, 126, 0] };
 // Espera a que todas las notas pendientes lleguen al servidor (máx. ~25 s)
 async function esperarSincronizacion() {
   for (let i = 0; i < 50 && pendientes() && navigator.onLine; i++) {
@@ -1578,10 +1578,13 @@ async function exportarRegistro(todas) {
       const A = areaObj(cod);
       ws.getCell('C1').value = titulo;
       ws.getCell('C6').value = periodo;
-      ws.getCell('AE6').value = periodo;
-      ws.getCell('K3').value = d.docente || (esAdmin() ? '' : miNombre());
+      ws.getCell('AR6').value = periodo;
+      ws.getCell('M3').value = d.docente || (esAdmin() ? '' : miNombre());
       for (let r = FILA0; r < FILA0 + MAXF; r++) ws.getCell(r, 2).numFmt = '0;-0;;@';   // no mostrar 0 en filas vacías
       ws.views = [{ showGridLines: false, zoomScale: 90, zoomScaleNormal: 90 }];
+      // Impresión: A4 horizontal, todo el registro (columnas A:BJ) en el ancho de una hoja
+      ws.pageSetup = Object.assign({}, ws.pageSetup, { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+        printArea: 'A1:BJ67', horizontalCentered: true, margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.3, header: 0.15, footer: 0.15 } });
       const notas = {}; d.notas.forEach(f => { notas[f.id] = f.n; });
       const crit = {}; d.criterios.forEach(c => { crit[c.comp] = c.nombres; });
       const cerradas = new Set((d.cierres || []).filter(c => c.estado === 'CERRADA').map(c => c.comp));
